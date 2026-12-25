@@ -2,8 +2,7 @@ use askama::Template;
 use axum::{
     extract::{Form, Path, Query, State},
     http::StatusCode,
-    response::{IntoResponse, Redirect, Response},
-    Html,
+    response::{IntoResponse, Redirect, Response, Html},
 };
 use serde::Deserialize;
 
