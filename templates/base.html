@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Vtiger CRM · Rust demo{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    <style>
+        :root { color-scheme: light; }
+        body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+        .crm-header { background: linear-gradient(110deg, #172554 0%, #1e293b 58%, #111827 100%); }
+        .nav-tab { border-bottom: 3px solid transparent; }
+        .nav-tab:hover { border-bottom-color: #60a5fa; color: #fff; }
+        .sidebar-link { display: flex; align-items: center; gap: .65rem; padding: .58rem .75rem; border-radius: .45rem; color: #475569; font-size: .875rem; line-height: 1.25rem; }
+        .sidebar-link:hover { background: #eff6ff; color: #1d4ed8; }
+        .sidebar-link.active { background: #dbeafe; color: #1e40af; font-weight: 600; }
+        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: .65rem; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+        .card-header { border-bottom: 1px solid #e2e8f0; padding: 1rem 1.25rem; }
+        .data-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+        .data-table th { background: #f8fafc; color: #64748b; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-align: left; text-transform: uppercase; padding: .7rem 1rem; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
+        .data-table td { padding: .8rem 1rem; border-bottom: 1px solid #edf2f7; vertical-align: middle; }
+        .data-table tbody tr:last-child td { border-bottom: 0; }
+        .data-table tbody tr:hover { background: #f8fbff; }
+        .badge { display: inline-flex; align-items: center; border-radius: 9999px; padding: .22rem .62rem; font-size: .72rem; font-weight: 700; white-space: nowrap; }
+        .badge-open { background: #fff1f2; color: #be123c; }
+        .badge-progress { background: #eff6ff; color: #1d4ed8; }
+        .badge-waiting { background: #fffbeb; color: #b45309; }
+        .badge-closed { background: #ecfdf5; color: #047857; }
+        .badge-neutral { background: #f1f5f9; color: #475569; }
+        .priority-low { color: #64748b; }
+        .priority-medium { color: #2563eb; }
+        .priority-high { color: #ea580c; }
+        .priority-critical { color: #dc2626; font-weight: 700; }
+        .field-label { display: block; color: #475569; font-size: .78rem; font-weight: 600; margin-bottom: .35rem; }
+        .field-input { width: 100%; border: 1px solid #cbd5e1; border-radius: .4rem; background: #fff; padding: .55rem .7rem; font-size: .875rem; color: #0f172a; outline: none; }
+        .field-input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px #dbeafe; }
+        .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border-radius: .4rem; background: #1d4ed8; color: #fff; padding: .55rem .9rem; font-size: .82rem; font-weight: 600; }
+        .btn-primary:hover { background: #1e40af; }
+        .btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; border: 1px solid #cbd5e1; border-radius: .4rem; background: #fff; color: #334155; padding: .52rem .85rem; font-size: .82rem; font-weight: 600; }
+        .btn-secondary:hover { background: #f8fafc; }
+        .tab-link { border-bottom: 2px solid transparent; color: #64748b; padding: .8rem 1rem; font-size: .85rem; font-weight: 600; white-space: nowrap; }
+        .tab-link:hover { color: #1d4ed8; }
+        .tab-link.active { color: #1d4ed8; border-bottom-color: #2563eb; }
+        .comment { border-left: 3px solid #bfdbfe; background: #f8fafc; border-radius: 0 .45rem .45rem 0; padding: .8rem 1rem; }
+        .progress-track { height: .45rem; background: #e2e8f0; border-radius: 9999px; overflow: hidden; }
+        .progress-value { height: 100%; border-radius: 9999px; }
+        .empty-state { padding: 2.5rem 1rem; text-align: center; color: #94a3b8; }
+        @media (max-width: 900px) { .crm-sidebar { display: none; } .crm-main { margin-left: 0 !important; } }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+<header class="crm-header text-white shadow-lg">
+    <div class="mx-auto flex max-w-[1600px] items-center gap-5 px-5 py-3">
+        <a href="/" class="flex shrink-0 items-center gap-2.5">
+            <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-500 text-lg font-black">V</span>
+            <span>
+                <span class="block text-lg font-bold leading-5">vtiger <span class="font-normal text-blue-300">crm</span></span>
+                <span class="block text-[9px] tracking-[.18em] text-slate-400">RUST EDITION</span>
+            </span>
+        </a>
+        <nav class="hidden items-stretch gap-1 self-stretch md:flex" aria-label="Основная навигация">
+            <a href="/" class="nav-tab flex items-center px-4 text-sm text-slate-300">Главная</a>
+            <a href="/accounts" class="nav-tab flex items-center px-4 text-sm text-slate-300">Контрагенты</a>
+            <a href="/tickets" class="nav-tab flex items-center px-4 text-sm text-slate-300">Заявки</a>
+        </nav>
+        <form action="/search" method="get" class="ml-auto hidden w-full max-w-sm lg:block">
+            <label for="global-search" class="sr-only">Быстрый поиск</label>
+            <div class="relative">
+                <span class="pointer-events-none absolute left-3 top-2.5 text-slate-400">⌕</span>
+                <input id="global-search" name="q" type="search" placeholder="Поиск по CRM…" class="w-full rounded-md border border-slate-600 bg-slate-800/70 py-2 pl-9 pr-3 text-sm text-white placeholder-slate-400 outline-none focus:border-blue-400">
+            </div>
+        </form>
+        <div class="flex shrink-0 items-center gap-2 border-l border-slate-600 pl-4">
+            <span class="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-800">АС</span>
+            <span class="hidden text-right xl:block"><span class="block text-xs font-semibold">Анна Соколова</span><span class="block text-[10px] text-slate-400">оператор</span></span>
+        </div>
+    </div>
+</header>
+<div class="mx-auto flex max-w-[1600px] items-start">
+    <aside class="crm-sidebar sticky top-0 min-h-[calc(100vh-68px)] w-64 shrink-0 border-r border-slate-200 bg-white px-4 py-5">
+        {% block sidebar %}
+        <p class="mb-3 px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">Разделы CRM</p>
+        <nav class="space-y-1">
+            <a href="/" class="sidebar-link">▦ <span>Главная</span></a>
+            <a href="/accounts" class="sidebar-link">♙ <span>Контрагенты</span></a>
+            <a href="/tickets" class="sidebar-link">▤ <span>Заявки</span></a>
+        </nav>
+        {% endblock %}
+    </aside>
+    <main class="crm-main min-w-0 flex-1 px-5 py-6 lg:px-8">
+        {% block content %}{% endblock %}
+    </main>
+</div>
+<footer class="mx-auto flex max-w-[1600px] items-center justify-between px-8 pb-5 text-[11px] text-slate-400">
+    <span>Vtiger 6.5 inspired demo · Rust + Axum + Askama</span>
+    <span>Данные хранятся в памяти</span>
+</footer>
+</body>
+</html>

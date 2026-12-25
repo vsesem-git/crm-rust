@@ -1,0 +1,35 @@
+<section class="card overflow-hidden">
+    <div class="card-header flex items-center justify-between"><div><h2 class="font-bold text-slate-900">Список контрагентов</h2><p class="mt-1 text-xs text-slate-400">Найдено: {{ data.total }}</p></div><span class="text-xs text-slate-400">Сортировка и пагинация</span></div>
+    <div class="overflow-x-auto">
+        <table class="data-table">
+            <thead><tr>
+                <th><a href="/accounts?sort=name&amp;q={{ data.q }}" class="hover:text-blue-600">Название ↕</a></th>
+                <th>Телефон</th><th>Веб-сайт</th>
+                <th><a href="/accounts?sort=city&amp;q={{ data.q }}" class="hover:text-blue-600">Город ↕</a></th>
+                <th><a href="/accounts?sort=owner&amp;q={{ data.q }}" class="hover:text-blue-600">Ответственный ↕</a></th>
+                <th>Открытые заявки</th><th></th>
+            </tr></thead>
+            <tbody>
+            {% for row in data.rows %}
+                <tr>
+                    <td><a href="/accounts/{{ row.id }}" class="font-semibold text-slate-800 hover:text-blue-600 hover:underline">{{ row.name }}</a></td>
+                    <td class="whitespace-nowrap text-slate-500">{{ row.phone }}</td>
+                    <td><a href="https://{{ row.website }}" target="_blank" rel="noopener" class="text-blue-600 hover:underline">{{ row.website }}</a></td>
+                    <td class="text-slate-500">{{ row.city }}</td>
+                    <td class="text-slate-500">{{ row.owner }}</td>
+                    <td><span class="inline-flex min-w-7 justify-center rounded-full bg-blue-50 px-2 py-1 text-xs font-bold text-blue-700">{{ row.open_tickets }}</span></td>
+                    <td><a href="/accounts/{{ row.id }}" class="text-xs font-semibold text-blue-600 hover:underline">Открыть →</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if data.rows.is_empty() %}<div class="empty-state">Ничего не найдено. Измените поисковый запрос.</div>{% endif %}
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/60 px-4 py-3">
+        <span class="text-xs text-slate-500">Страница {{ data.page }} из {{ data.total_pages }}</span>
+        <div class="flex items-center gap-2">
+            {% if data.has_previous %}<a href="/accounts?page={{ data.previous_page }}&amp;q={{ data.q }}&amp;sort={{ data.sort }}" class="btn-secondary">← Назад</a>{% endif %}
+            {% if data.has_next %}<a href="/accounts?page={{ data.next_page }}&amp;q={{ data.q }}&amp;sort={{ data.sort }}" class="btn-secondary">Вперёд →</a>{% endif %}
+        </div>
+    </div>
+</section>

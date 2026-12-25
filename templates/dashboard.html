@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Главная · Vtiger CRM{% endblock %}
+{% block sidebar %}
+<p class="mb-3 px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">Рабочий стол</p>
+<nav class="space-y-1">
+    <a href="/" class="sidebar-link active">▦ <span>Сводка</span></a>
+    <a href="/tickets" class="sidebar-link">▤ <span>Все заявки</span></a>
+    <a href="/tickets?status=Открыта" class="sidebar-link">● <span>Открытые</span></a>
+    <a href="/tickets?status=В+работе" class="sidebar-link">◐ <span>В работе</span></a>
+    <a href="/tickets?status=Закрыта" class="sidebar-link">✓ <span>Закрытые</span></a>
+</nav>
+<div class="mt-6 border-t border-slate-100 pt-5">
+    <p class="mb-3 px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">Быстрые действия</p>
+    <a href="/tickets/new" class="sidebar-link">＋ <span>Новая заявка</span></a>
+    <a href="/accounts/new" class="sidebar-link">＋ <span>Новый контрагент</span></a>
+</div>
+{% endblock %}
+{% block content %}
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+        <p class="mb-1 text-xs font-semibold uppercase tracking-widest text-blue-600">Центр управления</p>
+        <h1 class="text-2xl font-bold text-slate-900">Доброе утро, Анна!</h1>
+        <p class="mt-1 text-sm text-slate-500">Вот что происходит в вашей CRM сегодня.</p>
+    </div>
+    <a href="/tickets/new" class="btn-primary">＋ Создать заявку</a>
+</div>
+
+<div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    {% for stat in stats %}
+    <section class="card p-5">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <p class="text-xs font-medium text-slate-500">{{ stat.label }}</p>
+                <p class="mt-2 text-3xl font-bold text-slate-900">{{ stat.count }}</p>
+            </div>
+            <span class="h-2.5 w-2.5 rounded-full" style="background: {{ stat.color }}"></span>
+        </div>
+        <div class="progress-track mt-4"><div class="progress-value" style="width: {{ stat.percent }}%; background: {{ stat.color }}"></div></div>
+        <p class="mt-2 text-[11px] text-slate-400">Доля от всех заявок</p>
+    </section>
+    {% endfor %}
+</div>
+
+<div class="grid gap-6 xl:grid-cols-3">
+    <section class="card xl:col-span-2">
+        <div class="card-header flex items-center justify-between">
+            <div><h2 class="font-bold text-slate-900">Последние открытые заявки</h2><p class="mt-1 text-xs text-slate-400">Активные обращения клиентов</p></div>
+            <a href="/tickets" class="text-xs font-semibold text-blue-600 hover:text-blue-800">Все заявки →</a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="data-table">
+                <thead><tr><th>Номер</th><th>Тема</th><th>Контрагент</th><th>Статус</th><th>Обновлена</th></tr></thead>
+                <tbody>
+                {% for ticket in recent_tickets %}
+                    <tr>
+                        <td><a class="font-semibold text-blue-600 hover:underline" href="/tickets/{{ ticket.id }}">{{ ticket.number }}</a></td>
+                        <td class="max-w-xs"><a class="font-medium text-slate-800 hover:text-blue-600" href="/tickets/{{ ticket.id }}">{{ ticket.subject }}</a></td>
+                        <td><a class="text-slate-500 hover:text-blue-600" href="/accounts/{{ ticket.account_id }}">{{ ticket.account_name }}</a></td>
+                        <td><span class="badge {{ ticket.status_class }}">{{ ticket.status }}</span></td>
+                        <td class="whitespace-nowrap text-xs text-slate-400">{{ ticket.updated_at }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-header"><h2 class="font-bold text-slate-900">Последние действия</h2><p class="mt-1 text-xs text-slate-400">Лента операторов</p></div>
+        <div class="space-y-4 p-5">
+            {% for activity in activities %}
+            <div class="flex gap-3">
+                <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[10px] font-bold text-blue-700">●</span>
+                <div class="min-w-0">
+                    <p class="text-xs leading-5 text-slate-600"><span class="font-semibold text-slate-800">{{ activity.actor }}</span> {{ activity.action }}</p>
+                    {% if activity.has_ticket %}<a href="/tickets/{{ activity.ticket_id }}" class="mt-0.5 block truncate text-xs font-medium text-blue-600 hover:underline">{{ activity.target }}</a>{% else %}<p class="mt-0.5 truncate text-xs font-medium text-slate-700">{{ activity.target }}</p>{% endif %}
+                    <p class="mt-1 text-[10px] text-slate-400">{{ activity.created_at }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<div class="mt-6 grid gap-4 sm:grid-cols-3">
+    <a href="/accounts" class="card flex items-center justify-between p-5 hover:border-blue-300"><span><span class="block text-sm font-bold text-slate-800">Контрагенты</span><span class="mt-1 block text-xs text-slate-400">{{ total_accounts }} компаний в базе</span></span><span class="text-2xl text-blue-500">→</span></a>
+    <a href="/tickets" class="card flex items-center justify-between p-5 hover:border-blue-300"><span><span class="block text-sm font-bold text-slate-800">Заявки</span><span class="mt-1 block text-xs text-slate-400">{{ total_tickets }} записей всего</span></span><span class="text-2xl text-blue-500">→</span></a>
+    <a href="/tickets/new" class="card flex items-center justify-between p-5 hover:border-blue-300"><span><span class="block text-sm font-bold text-slate-800">Новая заявка</span><span class="mt-1 block text-xs text-slate-400">Быстрое создание</span></span><span class="text-2xl text-blue-500">＋</span></a>
+</div>
+{% endblock %}

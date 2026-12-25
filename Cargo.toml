@@ -1,0 +1,16 @@
+[package]
+name = "crm-rust"
+version = "0.1.0"
+edition = "2021"
+description = "Fast in-memory CRM prototype inspired by Vtiger 6.5"
+
+[dependencies]
+askama = "0.12.1"
+axum = "0.7.9"
+chrono = "0.4.38"
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1", features = ["full"] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+tower = { version = "0.4.13", features = ["util"] }

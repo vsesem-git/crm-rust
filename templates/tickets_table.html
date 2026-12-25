@@ -1,0 +1,18 @@
+<section class="card overflow-hidden">
+    <div class="card-header flex items-center justify-between"><div><h2 class="font-bold text-slate-900">Список заявок</h2><p class="mt-1 text-xs text-slate-400">Найдено: {{ data.total }}</p></div><span class="text-xs text-slate-400">Compact view</span></div>
+    <div class="overflow-x-auto"><table class="data-table"><thead><tr>
+        <th><a href="/tickets?sort=number&amp;q={{ data.q }}&amp;status={{ data.status }}&amp;priority={{ data.priority }}" class="hover:text-blue-600">Номер ↕</a></th><th>Тема</th><th>Контрагент</th><th>Статус</th><th><a href="/tickets?sort=priority&amp;q={{ data.q }}&amp;status={{ data.status }}&amp;priority={{ data.priority }}" class="hover:text-blue-600">Приоритет ↕</a></th><th>Категория</th><th><a href="/tickets?sort=updated&amp;q={{ data.q }}&amp;status={{ data.status }}&amp;priority={{ data.priority }}" class="hover:text-blue-600">Дата обновления ↕</a></th>
+    </tr></thead><tbody>
+    {% for ticket in data.rows %}<tr>
+        <td><a href="/tickets/{{ ticket.id }}" class="whitespace-nowrap font-semibold text-blue-600 hover:underline">{{ ticket.number }}</a></td>
+        <td class="max-w-sm"><a href="/tickets/{{ ticket.id }}" class="font-medium text-slate-800 hover:text-blue-600 hover:underline">{{ ticket.subject }}</a></td>
+        <td><a href="/accounts/{{ ticket.account_id }}" class="text-slate-500 hover:text-blue-600 hover:underline">{{ ticket.account_name }}</a></td>
+        <td><span class="badge {{ ticket.status_class }}">{{ ticket.status }}</span></td>
+        <td class="whitespace-nowrap {{ ticket.priority_class }}">{{ ticket.priority }}</td>
+        <td class="text-slate-500">{{ ticket.category }}</td>
+        <td class="whitespace-nowrap text-xs text-slate-400">{{ ticket.updated_at }}</td>
+    </tr>{% endfor %}
+    </tbody></table></div>
+    {% if data.rows.is_empty() %}<div class="empty-state">По выбранным фильтрам заявок нет.</div>{% endif %}
+    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50/60 px-4 py-3"><span class="text-xs text-slate-500">Страница {{ data.page }} из {{ data.total_pages }}</span><div class="flex items-center gap-2">{% if data.has_previous %}<a href="/tickets?page={{ data.previous_page }}&amp;q={{ data.q }}&amp;status={{ data.status }}&amp;priority={{ data.priority }}&amp;sort={{ data.sort }}" class="btn-secondary">← Назад</a>{% endif %}{% if data.has_next %}<a href="/tickets?page={{ data.next_page }}&amp;q={{ data.q }}&amp;status={{ data.status }}&amp;priority={{ data.priority }}&amp;sort={{ data.sort }}" class="btn-secondary">Вперёд →</a>{% endif %}</div></div>
+</section>

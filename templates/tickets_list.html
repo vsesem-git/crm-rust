@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Заявки · Vtiger CRM{% endblock %}
+{% block sidebar %}
+<p class="mb-3 px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">Заявки</p>
+<nav class="space-y-1">
+    <a href="/tickets" class="sidebar-link active">▤ <span>Все заявки</span></a>
+    <a href="/tickets/new" class="sidebar-link">＋ <span>Добавить запись</span></a>
+    <a href="/tickets?status=Открыта" class="sidebar-link">● <span>Открытые</span></a>
+    <a href="/tickets?status=В+работе" class="sidebar-link">◐ <span>В работе</span></a>
+    <a href="/tickets?status=Ожидает+ответа" class="sidebar-link">◷ <span>Ожидают ответа</span></a>
+    <a href="/tickets?status=Закрыта" class="sidebar-link">✓ <span>Закрытые</span></a>
+</nav>
+<div class="mt-6 border-t border-slate-100 pt-5"><p class="mb-3 px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">Приоритет</p><a href="/tickets?priority=Критический" class="sidebar-link">! <span>Критические</span></a><a href="/tickets?priority=Высокий" class="sidebar-link">↑ <span>Высокий приоритет</span></a></div>
+{% endblock %}
+{% block content %}
+<div class="mb-5 flex flex-wrap items-center justify-between gap-4"><div><p class="text-xs font-semibold uppercase tracking-widest text-blue-600">Модуль CRM</p><h1 class="mt-1 text-2xl font-bold text-slate-900">Заявки</h1><p class="mt-1 text-sm text-slate-500">Обращения клиентов, статусы и приоритеты</p></div><a href="/tickets/new" class="btn-primary">＋ Создать заявку</a></div>
+<form action="/tickets" method="get" class="card mb-5 p-4">
+    <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+        <div><label class="field-label" for="ticket-q">Поиск</label><input id="ticket-q" name="q" value="{{ data.q }}" class="field-input" placeholder="Номер, тема или описание"></div>
+        <div><label class="field-label" for="ticket-status">Статус</label><select id="ticket-status" name="status" class="field-input"><option value="">Все статусы</option>{% for option in data.status_filter_options %}<option value="{{ option.value }}" {% if option.selected %}selected{% endif %}>{{ option.value }}</option>{% endfor %}</select></div>
+        <div><label class="field-label" for="ticket-priority">Приоритет</label><select id="ticket-priority" name="priority" class="field-input"><option value="">Все приоритеты</option>{% for option in data.priority_filter_options %}<option value="{{ option.value }}" {% if option.selected %}selected{% endif %}>{{ option.value }}</option>{% endfor %}</select></div>
+        <div class="flex items-end gap-2"><button type="submit" class="btn-primary flex-1">Применить</button><a href="/tickets" class="btn-secondary">Сброс</a></div>
+    </div>
+    <input type="hidden" name="sort" value="{{ data.sort }}">
+</form>
+<div id="tickets-table">{% include "tickets_table.html" %}</div>
+{% endblock %}

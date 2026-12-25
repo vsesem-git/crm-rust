@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Поиск · Vtiger CRM{% endblock %}
+{% block sidebar %}<p class="mb-3 px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">Поиск</p><nav class="space-y-1"><a href="/" class="sidebar-link">▦ <span>Главная</span></a><a href="/accounts" class="sidebar-link">♙ <span>Контрагенты</span></a><a href="/tickets" class="sidebar-link">▤ <span>Заявки</span></a></nav>{% endblock %}
+{% block content %}
+<div class="mb-6"><p class="text-xs font-semibold uppercase tracking-widest text-blue-600">Глобальный поиск</p><h1 class="mt-1 text-2xl font-bold text-slate-900">Результаты поиска</h1><form action="/search" method="get" class="card mt-5 flex gap-3 p-4"><input name="q" value="{{ q }}" class="field-input flex-1" placeholder="Название, ИНН, номер заявки или тема…" autofocus><button class="btn-primary" type="submit">Найти</button></form></div>
+{% if has_query %}
+<div class="grid gap-5 xl:grid-cols-2">
+<section class="card overflow-hidden"><div class="card-header"><h2 class="font-bold text-slate-900">Контрагенты</h2><p class="mt-1 text-xs text-slate-400">{{ accounts.len() }} результатов</p></div><div class="divide-y divide-slate-100">{% for row in accounts %}<a href="/accounts/{{ row.id }}" class="block p-4 hover:bg-slate-50"><p class="text-sm font-semibold text-slate-800">{{ row.name }}</p><p class="mt-1 text-xs text-slate-500">{{ row.phone }} · {{ row.city }} · открытых заявок: {{ row.open_tickets }}</p></a>{% endfor %}{% if accounts.is_empty() %}<div class="empty-state">Контрагенты не найдены.</div>{% endif %}</div></section>
+<section class="card overflow-hidden"><div class="card-header"><h2 class="font-bold text-slate-900">Заявки</h2><p class="mt-1 text-xs text-slate-400">{{ tickets.len() }} результатов</p></div><div class="divide-y divide-slate-100">{% for ticket in tickets %}<a href="/tickets/{{ ticket.id }}" class="block p-4 hover:bg-slate-50"><div class="flex items-center justify-between gap-3"><p class="text-sm font-semibold text-slate-800">{{ ticket.number }} · {{ ticket.subject }}</p><span class="badge {{ ticket.status_class }}">{{ ticket.status }}</span></div><p class="mt-1 text-xs text-slate-500">{{ ticket.account_name }} · {{ ticket.updated_at }}</p></a>{% endfor %}{% if tickets.is_empty() %}<div class="empty-state">Заявки не найдены.</div>{% endif %}</div></section>
+</div>
+{% else %}<div class="card empty-state">Введите поисковый запрос в строке выше.</div>{% endif %}
+{% endblock %}

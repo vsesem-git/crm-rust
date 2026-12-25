@@ -1,0 +1,66 @@
+{% if data.is_summary %}
+<div class="grid gap-5 xl:grid-cols-3">
+    <div class="space-y-5 xl:col-span-2">
+        <section class="card">
+            <div class="card-header"><h2 class="font-bold text-slate-900">Основные реквизиты</h2></div>
+            <dl class="grid gap-x-6 gap-y-4 p-5 sm:grid-cols-2">
+                <div><dt class="text-[11px] uppercase tracking-wide text-slate-400">ИНН</dt><dd class="mt-1 text-sm font-medium text-slate-700">{{ data.account.inn }}</dd></div>
+                <div><dt class="text-[11px] uppercase tracking-wide text-slate-400">Отрасль</dt><dd class="mt-1 text-sm font-medium text-slate-700">{{ data.account.industry }}</dd></div>
+                <div><dt class="text-[11px] uppercase tracking-wide text-slate-400">Телефон</dt><dd class="mt-1 text-sm font-medium text-slate-700">{{ data.account.phone }}</dd></div>
+                <div><dt class="text-[11px] uppercase tracking-wide text-slate-400">Email</dt><dd class="mt-1 text-sm font-medium text-slate-700">{{ data.account.email }}</dd></div>
+                <div><dt class="text-[11px] uppercase tracking-wide text-slate-400">Веб-сайт</dt><dd class="mt-1 text-sm font-medium text-blue-600"><a href="https://{{ data.account.website }}" target="_blank" rel="noopener">{{ data.account.website }}</a></dd></div>
+                <div><dt class="text-[11px] uppercase tracking-wide text-slate-400">Город</dt><dd class="mt-1 text-sm font-medium text-slate-700">{{ data.account.city }}</dd></div>
+                <div class="sm:col-span-2"><dt class="text-[11px] uppercase tracking-wide text-slate-400">Адрес</dt><dd class="mt-1 text-sm font-medium text-slate-700">{{ data.account.address }}</dd></div>
+                <div class="sm:col-span-2"><dt class="text-[11px] uppercase tracking-wide text-slate-400">Описание</dt><dd class="mt-1 text-sm leading-6 text-slate-600">{{ data.account.description }}</dd></div>
+            </dl>
+        </section>
+        <section class="card">
+            <div class="card-header flex items-center justify-between"><h2 class="font-bold text-slate-900">Связанные заявки</h2><a href="/accounts/{{ data.account.id }}?tab=tickets" class="text-xs font-semibold text-blue-600">Все заявки →</a></div>
+            <div class="divide-y divide-slate-100">
+                {% for ticket in data.tickets %}<a href="/tickets/{{ ticket.id }}" class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-slate-50"><span><span class="block text-sm font-semibold text-slate-800">{{ ticket.number }} · {{ ticket.subject }}</span><span class="mt-1 block text-xs text-slate-400">{{ ticket.updated_at }} · {{ ticket.priority }}</span></span><span class="badge {{ ticket.status_class }}">{{ ticket.status }}</span></a>{% endfor %}
+                {% if data.tickets.is_empty() %}<div class="empty-state">У контрагента пока нет заявок.</div>{% endif %}
+            </div>
+        </section>
+    </div>
+    <section class="card h-fit">
+        <div class="card-header"><h2 class="font-bold text-slate-900">Быстрые комментарии</h2><p class="mt-1 text-xs text-slate-400">Последняя активность по заявкам</p></div>
+        <div id="account-quick-comments" class="space-y-3 p-5">
+            {% for comment in data.comments %}<div class="comment"><p class="text-xs font-semibold text-slate-700">{{ comment.author }} <span class="font-normal text-slate-400">· {{ comment.created_at }}</span></p><p class="mt-2 text-xs leading-5 text-slate-600">{{ comment.body }}</p><a href="/tickets/{{ comment.ticket_id }}" class="mt-2 inline-block text-[11px] font-semibold text-blue-600">Открыть заявку →</a></div>{% endfor %}
+            {% if data.comments.is_empty() %}<p class="text-xs text-slate-400">Комментариев пока нет.</p>{% endif %}
+        </div>
+        {% if data.has_quick_ticket %}<form class="border-t border-slate-100 p-5" hx-post="/tickets/{{ data.quick_ticket_id }}/comments" hx-target="#account-quick-comments" hx-swap="beforeend"><label class="field-label" for="quick-comment">Новый комментарий</label><textarea id="quick-comment" name="body" rows="3" class="field-input" required placeholder="Добавить комментарий…"></textarea><button class="btn-primary mt-3 w-full" type="submit">Добавить комментарий</button></form>{% endif %}
+    </section>
+</div>
+{% endif %}
+
+{% if data.is_details %}
+<section class="card">
+    <div class="card-header flex flex-wrap items-center justify-between gap-3"><div><h2 class="font-bold text-slate-900">Подробности контрагента</h2><p class="mt-1 text-xs text-slate-400">Все поля доступны для инлайн-редактирования</p></div><a href="/accounts/{{ data.account.id }}/edit" class="btn-secondary">Открыть полную форму</a></div>
+    <form action="/accounts/{{ data.account.id }}/update" method="post" class="p-5">
+        <div class="mb-5 grid gap-4 rounded-md bg-slate-50 p-4 text-xs text-slate-500 sm:grid-cols-3"><span>Создан: <strong class="text-slate-700">{{ data.account.created_at }}</strong></span><span>ID записи: <strong class="text-slate-700">{{ data.account.id }}</strong></span><span>Ответственный: <strong class="text-slate-700">{{ data.account.owner }}</strong></span></div>
+        <div class="grid gap-5 md:grid-cols-2">
+            <div class="md:col-span-2"><label class="field-label" for="inline-name">Название компании</label><input id="inline-name" class="field-input" name="name" value="{{ data.form.name }}" required></div>
+            <div><label class="field-label" for="inline-inn">ИНН</label><input id="inline-inn" class="field-input" name="inn" value="{{ data.form.inn }}"></div>
+            <div><label class="field-label" for="inline-phone">Телефон</label><input id="inline-phone" class="field-input" name="phone" value="{{ data.form.phone }}"></div>
+            <div><label class="field-label" for="inline-email">Email</label><input id="inline-email" class="field-input" name="email" type="email" value="{{ data.form.email }}"></div>
+            <div><label class="field-label" for="inline-website">Веб-сайт</label><input id="inline-website" class="field-input" name="website" value="{{ data.form.website }}"></div>
+            <div><label class="field-label" for="inline-industry">Отрасль</label><input id="inline-industry" class="field-input" name="industry" value="{{ data.form.industry }}"></div>
+            <div><label class="field-label" for="inline-city">Город</label><input id="inline-city" class="field-input" name="city" value="{{ data.form.city }}"></div>
+            <div class="md:col-span-2"><label class="field-label" for="inline-address">Адрес</label><input id="inline-address" class="field-input" name="address" value="{{ data.form.address }}"></div>
+            <div><label class="field-label" for="inline-owner">Ответственный</label><input id="inline-owner" class="field-input" name="owner" value="{{ data.form.owner }}"></div>
+            <div class="md:col-span-2"><label class="field-label" for="inline-description">Описание</label><textarea id="inline-description" class="field-input" name="description" rows="4">{{ data.form.description }}</textarea></div>
+        </div>
+        <div class="mt-6 flex justify-end border-t border-slate-100 pt-5"><button type="submit" class="btn-primary">Сохранить изменения</button></div>
+    </form>
+</section>
+{% endif %}
+
+{% if data.is_tickets %}
+<section class="card overflow-hidden">
+    <div class="card-header flex items-center justify-between"><div><h2 class="font-bold text-slate-900">Заявки контрагента</h2><p class="mt-1 text-xs text-slate-400">Все связанные обращения · {{ data.tickets.len() }}</p></div><a href="/tickets/new?account_id={{ data.account.id }}" class="btn-primary">＋ Новая заявка</a></div>
+    <div class="overflow-x-auto"><table class="data-table"><thead><tr><th>Номер</th><th>Тема</th><th>Статус</th><th>Приоритет</th><th>Категория</th><th>Обновлена</th></tr></thead><tbody>
+    {% for ticket in data.tickets %}<tr><td><a href="/tickets/{{ ticket.id }}" class="font-semibold text-blue-600 hover:underline">{{ ticket.number }}</a></td><td><a href="/tickets/{{ ticket.id }}" class="font-medium text-slate-800 hover:text-blue-600">{{ ticket.subject }}</a></td><td><span class="badge {{ ticket.status_class }}">{{ ticket.status }}</span></td><td class="{{ ticket.priority_class }}">{{ ticket.priority }}</td><td class="text-slate-500">{{ ticket.category }}</td><td class="whitespace-nowrap text-xs text-slate-400">{{ ticket.updated_at }}</td></tr>{% endfor %}
+    </tbody></table></div>
+    {% if data.tickets.is_empty() %}<div class="empty-state">Связанных заявок нет. Создайте первую заявку для этого контрагента.</div>{% endif %}
+</section>
+{% endif %}

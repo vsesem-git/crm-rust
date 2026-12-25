@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Контрагенты · Vtiger CRM{% endblock %}
+{% block sidebar %}
+<p class="mb-3 px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">Контрагенты</p>
+<nav class="space-y-1">
+    <a href="/accounts" class="sidebar-link active">♙ <span>Все контрагенты</span></a>
+    <a href="/accounts/new" class="sidebar-link">＋ <span>Добавить запись</span></a>
+</nav>
+<div class="mt-6 border-t border-slate-100 pt-5">
+    <p class="mb-3 px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">Быстрые фильтры</p>
+    <a href="/tickets" class="sidebar-link">▤ <span>Все заявки</span></a>
+    <a href="/tickets?status=Открыта" class="sidebar-link">● <span>Открытые заявки</span></a>
+    <a href="/tickets?status=Закрыта" class="sidebar-link">✓ <span>Закрытые заявки</span></a>
+</div>
+{% endblock %}
+{% block content %}
+<div class="mb-5 flex flex-wrap items-center justify-between gap-4">
+    <div><p class="text-xs font-semibold uppercase tracking-widest text-blue-600">Модуль CRM</p><h1 class="mt-1 text-2xl font-bold text-slate-900">Контрагенты</h1><p class="mt-1 text-sm text-slate-500">Клиенты, партнёры и ответственные за отношения</p></div>
+    <a href="/accounts/new" class="btn-primary">＋ Добавить контрагента</a>
+</div>
+<div class="card mb-5 p-4">
+    <div class="flex flex-wrap items-center gap-3">
+        <div class="relative min-w-60 flex-1">
+            <span class="pointer-events-none absolute left-3 top-2.5 text-slate-400">⌕</span>
+            <input id="account-search" name="q" type="search" value="{{ data.q }}" placeholder="Поиск по названию, ИНН, телефону или городу…" class="field-input pl-9" hx-get="/accounts/search" hx-trigger="keyup changed delay:300ms, search" hx-target="#accounts-table" hx-swap="innerHTML" hx-include="#account-search">
+        </div>
+        <span class="text-xs text-slate-400">Живой поиск · HTMX</span>
+    </div>
+</div>
+<div id="accounts-table">{% include "accounts_table.html" %}</div>
+{% endblock %}
